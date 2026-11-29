@@ -1,0 +1,59 @@
+@startuml
+title AIgeny - Domain Model (Step 2)
+
+class Conversation {
+}
+
+class Message {
+  timestamp : Instant
+}
+
+class MessagePart {
+  type : MessagePartType
+  text : String
+}
+
+enum MessagePartType {
+  TEXT
+}
+
+enum Sender {
+  USER
+  AIGENY
+}
+
+Conversation "1" *-- "0..*" Message : contains >
+Message "1" *-- "1..*" MessagePart : parts
+Message --> "1" Sender : sender
+MessagePart --> MessagePartType
+
+note bottom of MessagePartType
+  TEXT only for now.
+  Later e.g. IMAGE.
+end note
+
+note right of Conversation
+  Exists only in the browser
+  (not persisted, one per page load).
+  The backend is stateless.
+end note
+
+note right of Sender
+  Error notices and the missing-key hint
+  (UC-001, UC-003) are not messages: they
+  are UI state shown in the chat and not
+  part of the conversation.
+end note
+
+class LlmApiKey <<browser setting>> {
+  value : String
+}
+
+note right of LlmApiKey
+  Anthropic API key (UC-003).
+  Kept only in browser local storage,
+  sent per request in a header.
+  Not part of the Conversation and
+  never stored by the backend.
+end note
+@enduml

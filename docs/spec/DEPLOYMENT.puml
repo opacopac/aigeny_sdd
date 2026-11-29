@@ -1,0 +1,32 @@
+@startuml
+title AIgeny - Deployment Diagram (Step 2)
+
+node "User Machine" {
+  node "Web Browser" as Browser {
+    artifact "Chat UI\n(HTML/CSS/JS compiled from TypeScript)" as UIArtifact
+  }
+}
+
+node "Docker Host" {
+  node "Docker Container\n(aigeny image)" as Container {
+    node "JVM" {
+      artifact "aigeny.jar\n(Spring Boot + static frontend)" as Jar
+    }
+  }
+}
+
+cloud "Anthropic" {
+  node "Anthropic API\napi.anthropic.com" as AnthropicApi
+}
+
+Browser --> Container : HTTP :8080\nstatic assets + REST (JSON)\n(API key in header)
+Container --> AnthropicApi : HTTPS\n(outbound, key from request)
+note bottom of Container
+  Logs: plain text on stdout (docker logs)
+end note
+
+note right of Container
+  Base image: eclipse-temurin:21-jre
+  Exposed port: 8080
+end note
+@enduml

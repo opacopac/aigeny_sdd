@@ -1,0 +1,43 @@
+@startuml
+title AIgeny - Component Diagram (Step 2)
+
+actor "User" as User
+
+node "Browser" {
+  component "Chat UI\n(HTML/CSS/TypeScript)" as UI
+  database "localStorage\n(Anthropic API key)" as LS
+}
+
+node "Docker Container" {
+  component "Spring Boot Application" as App {
+    component "Static Resource Handler\n(compiled frontend)" as Static
+    component "Request Log Filter\n(method, path, status, duration)" as LogFilter
+    component "ChatController\nPOST /api/chat" as Controller
+    interface "ChatService" as ChatServiceI
+    component "LlmChatService\n(Spring AI)" as Llm
+  }
+  component "stdout\n(plain text log)" as Log
+}
+
+cloud "Anthropic API\n(Claude Sonnet 5.5)" as Anthropic
+
+User --> UI
+UI --> LS : save / read / remove key
+UI --> Static : HTTP GET\n(static assets)
+UI --> LogFilter : HTTP POST (JSON)\nheader X-Anthropic-Api-Key\n{ "messages" } / { "message" }
+LogFilter --> Controller
+Controller --> ChatServiceI
+Llm ..|> ChatServiceI
+Llm --> Anthropic : HTTPS\n(key from request header)
+LogFilter --> Log : INFO request
+Llm --> Log : INFO LLM request/response\n(JSON bodies of the Anthropic API call)
+Controller --> Log : WARN/ERROR failures\n(via exception handler)
+
+note bottom of Log
+  The API key is never logged
+end note
+
+note bottom of Llm
+  Step 3+: MCP integrations
+end note
+@enduml

@@ -1,0 +1,108 @@
+@startuml
+title AIgeny - API Model (Step 2)
+
+class ChatController <<REST controller>> {
+  + chat(llmApiKey : String, request : ChatRequest) : ChatResponse
+}
+
+class ChatRequest <<DTO>> {
+  messages : List<MessageDto>
+}
+
+class MessageDto <<DTO>> {
+  sender : Sender
+  timestamp : Instant
+  parts : List<MessagePartDto>
+}
+
+class MessagePartDto <<DTO>> {
+  type : MessagePartType
+  text : String
+}
+
+enum MessagePartType {
+  TEXT
+}
+
+enum Sender {
+  USER
+  AIGENY
+}
+
+class ChatResponse <<DTO>> {
+  message : MessageDto
+}
+
+class ErrorResponse <<DTO>> {
+  error : ErrorDto
+}
+
+class ErrorDto <<DTO>> {
+  code : ErrorCode
+  message : String
+}
+
+enum ErrorCode {
+  INVALID_REQUEST
+  UNAUTHORIZED
+  UPSTREAM_ERROR
+  INTERNAL_ERROR
+}
+
+interface ChatService {
+  + reply(messages : List<MessageDto>, llmApiKey : String) : MessageDto
+}
+
+class LlmChatService <<Spring AI, Anthropic>> {
+  system prompt (constant)
+  model : claude-sonnet-5-5
+  maxTokens : 10000
+  timeout : 60 s
+}
+
+ChatController ..> ChatRequest : receives
+ChatController ..> ChatResponse : returns
+ChatController ..> ErrorResponse : returns on failure
+ChatController --> ChatService
+LlmChatService ..|> ChatService
+ChatRequest "1" *-- "1..*" MessageDto
+ChatResponse "1" *-- "1" MessageDto
+MessageDto "1" *-- "1..*" MessagePartDto
+MessageDto --> Sender
+MessagePartDto --> MessagePartType
+ErrorResponse "1" *-- "1" ErrorDto
+ErrorDto --> ErrorCode
+
+note right of ChatController
+  POST /api/chat
+  Header: X-Anthropic-Api-Key (required, never stored or logged)
+  Content-Type: application/json
+  200 OK -> ChatResponse
+  400 INVALID_REQUEST -> ErrorResponse
+  401 UNAUTHORIZED -> ErrorResponse (key missing or rejected)
+  502 UPSTREAM_ERROR -> ErrorResponse (LLM failure, timeout)
+  500 INTERNAL_ERROR -> ErrorResponse
+end note
+
+note bottom of MessagePartDto
+  text: max 4096 characters for the
+  last user message (else 400).
+end note
+
+note bottom of ChatRequest
+  Full conversation; the last message is
+  the new user message. Error notices
+  are UI state and never part of it.
+end note
+
+note bottom of MessageDto
+  Mirrors the domain model
+  (Message, MessagePart, Sender,
+  MessagePartType).
+end note
+
+note bottom of MessagePartType
+  TEXT only for now. Later e.g. IMAGE
+  (the part gets type-specific fields).
+end note
+@enduml

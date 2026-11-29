@@ -1,0 +1,29 @@
+@startuml
+actor User
+participant "Frontend" as FE
+database "Browser\nlocal storage" as LS
+
+User -> FE: open page
+FE -> LS: read aigeny.anthropicApiKey
+alt no key saved
+  FE -> FE: LLM row: "token missing" + "Set token",\ndisable input and send button,\nshow hint "Enter your Anthropic API key..."
+else key saved
+  FE -> FE: LLM row: "connected" + "Edit token"
+end
+User -> FE: activate "Set token" / "Edit token"
+FE -> FE: open key dialog
+User -> FE: enter key in masked field
+FE -> FE: enable "Save" (non-blank field)
+User -> FE: activate "Save"
+FE -> LS: store trimmed key
+alt stored
+  FE -> FE: clear field, close dialog,\nLLM row: "connected",\nenable chat, focus input
+else storage unavailable
+  FE -> FE: show "The key could not be saved\nin this browser." in the dialog
+end
+opt user activates "Remove key" (key saved)
+  FE -> LS: delete key
+  FE -> FE: close dialog, "token missing",\ndisable chat, show hint
+end
+note right of FE: no backend call
+@enduml

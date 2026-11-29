@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+actor "User" as User
+
+rectangle "AIgeny" {
+  usecase "UC-001\nChat with AIgeny" as UC001
+  usecase "UC-002\nClear chat" as UC002
+  usecase "UC-003\nConfigure LLM API key" as UC003
+}
+
+actor "Anthropic API" as LLM <<external>>
+
+User --> UC001
+User --> UC002
+User --> UC003
+UC001 --> LLM
+@enduml

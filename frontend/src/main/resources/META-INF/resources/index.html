@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AIgeny</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header__brand">
+            <span class="logo" aria-hidden="true"></span>
+            <span class="header__name">AIgeny</span>
+        </div>
+        <div class="header__status"><span class="status-dot" aria-hidden="true"></span><span>Ready</span></div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="avatar" aria-hidden="true"></div>
+            <div class="sidebar__name">AIgeny</div>
+            <div id="sidebar-tagline" class="sidebar__tagline" data-testid="sidebar-tagline">Ready, Comrade.</div>
+                        <div class="llm" data-testid="llm-card">
+                <div class="llm__row">
+                    <span class="llm__label">LLM</span>
+                    <span id="llm-status" class="llm__status" data-testid="llm-status"></span>
+                    <button id="token-button" class="llm__token-button" data-testid="token-button" type="button"></button>
+                </div>
+                <div class="llm__row">
+                    <span class="llm__label">Model</span>
+                    <span id="llm-model" class="llm__model" data-testid="llm-model"></span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="chat">
+            <div id="message-list" class="message-list" role="log" aria-live="polite" data-testid="message-list"></div>
+            <div id="key-hint" class="key-hint" data-testid="key-hint" hidden></div>
+            <div id="pending-indicator" class="pending" data-testid="pending-indicator" hidden>
+                <span class="pending__dot"></span><span class="pending__dot"></span><span class="pending__dot"></span>
+                <span class="sr-only">AIgeny is typing</span>
+            </div>
+            <div class="input-area">
+                <textarea id="user-input" class="input-area__text" data-testid="user-input" rows="3"
+                          maxlength="4096" placeholder="Type your message…" aria-label="Message"></textarea>
+                <button id="send-button" class="input-area__send" data-testid="send-button" type="button" disabled>Send</button>
+                <button id="clear-button" class="input-area__clear" data-testid="clear-button" type="button" disabled>Clear chat</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="key-dialog" class="overlay" data-testid="key-dialog" hidden>
+        <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="key-dialog-title" autocomplete="off">
+            <h2 id="key-dialog-title" class="dialog__title">Anthropic API key</h2>
+            <input id="key-input" class="dialog__input" data-testid="key-input" type="password"
+                   autocomplete="off" spellcheck="false" aria-label="Anthropic API key" placeholder="sk-ant-…">
+            <div id="key-error" class="dialog__error" data-testid="key-error" role="alert" hidden></div>
+            <div class="dialog__actions">
+                <button id="key-remove-button" class="dialog__remove" data-testid="key-remove-button" type="button" hidden>Remove key</button>
+                <button id="key-cancel-button" class="dialog__cancel" data-testid="key-cancel-button" type="button">Cancel</button>
+                <button id="key-save-button" class="dialog__save" data-testid="key-save-button" type="submit" disabled>Save</button>
+            </div>
+        </form>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

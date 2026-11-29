@@ -1,0 +1,41 @@
+@startuml
+actor User
+participant "Frontend" as FE
+participant "Backend\n(POST /api/chat)" as BE
+participant "Anthropic API\n(Claude Sonnet 5.5)" as LLM
+
+User -> FE: open chat
+FE -> FE: show initial greeting\n(UI-only, not in conversation)
+note over FE: precondition: API key saved (UC-003),\nelse input and send button stay disabled
+User -> FE: type message
+FE -> FE: enable send button\n(non-blank user text input)
+User -> FE: press Tab\n(focus moves to send button)
+User -> FE: activate send button
+FE -> FE: show user message,\nclear user text input
+FE -> FE: disable input and send button,\nshow pending indicator,\nsidebar tagline "AIgeny is thinking..."
+FE -> BE: header X-Anthropic-Api-Key\n{ "messages": [ ... conversation,\nlast = new user message ] }
+alt key header missing or blank
+  BE --> FE: 401 { "error": { code: UNAUTHORIZED } }
+  FE -> FE: show notice\n"Your API key was rejected.\nPlease check it in the settings."
+else request invalid
+  BE --> FE: 400 { "error": { code: INVALID_REQUEST } }
+  FE -> FE: show error notice\n"Something went wrong. Please try again."
+else valid
+  BE -> LLM: system prompt + conversation\n(max 10000 output tokens, 60 s timeout)
+  alt reply received
+    LLM --> BE: reply text
+    BE --> FE: 200 { "message": { sender: AIGENY,\nparts: [ TEXT ... ] } }
+    FE -> FE: show AIgeny message (plain text)
+  else key rejected by provider
+    LLM --> BE: 401
+    BE --> FE: 401 { "error": { code: UNAUTHORIZED } }
+    FE -> FE: show notice\n"Your API key was rejected.\nPlease check it in the settings."
+  else LLM error / timeout
+    LLM --> BE: error / no reply
+    BE --> FE: 502 { "error": { code: UPSTREAM_ERROR } }
+    FE -> FE: show error notice\n"Something went wrong. Please try again."
+  end
+end
+note over FE: backend unreachable / 500:\ngeneric error notice
+FE -> FE: hide pending indicator,\nrestore tagline "Ready, Comrade.",\nre-enable input, focus input
+@enduml

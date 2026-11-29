@@ -1,0 +1,10 @@
+@startuml
+actor User
+participant "Frontend" as FE
+
+User -> FE: activate "Clear chat" button\n(enabled: conversation not empty, no reply pending)
+FE -> FE: remove all messages and error notice,\nclear user text input
+FE -> FE: show initial greeting only\n(UI-only, not in conversation)
+FE -> FE: disable send button, focus input
+note right of FE: no backend call
+@enduml

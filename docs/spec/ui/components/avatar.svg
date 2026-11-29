@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+	<ellipse fill="#2A0805" transform="translate(-558 -549)" cx="638" cy="629" rx="80" ry="80"/>
+	<ellipse fill="#4A0D08" transform="translate(-558 -549)" cx="638" cy="629" rx="68" ry="68"/>
+	<ellipse fill="#7A1710" transform="translate(-558 -549)" cx="638" cy="629" rx="54" ry="54"/>
+	<ellipse fill="#B02315" transform="translate(-558 -549)" cx="638" cy="629" rx="40" ry="40"/>
+	<ellipse fill="#D8361F" transform="translate(-558 -549)" cx="638" cy="629" rx="30" ry="30"/>
+	<path fill="#FF6A4A" transform="translate(-558 -549)" d="M670 629C670 611.33875 655.66125 597 638 597C620.33875 597 606 611.33875 606 629C606 646.66125 620.33875 661 638 661C655.66125 661 670 646.66125 670 629ZM638 599C629.72162 599 622.65198 601.93042 616.7912 607.7912C610.93042 613.65198 608 620.72162 608 629C608 637.27838 610.93042 644.34802 616.7912 650.2088C622.65198 656.06958 629.72162 659 638 659C646.27838 659 653.34802 656.06958 659.2088 650.2088C665.06958 644.34802 668 637.27838 668 629C668 620.72162 665.06958 613.65198 659.2088 607.7912C653.34802 601.93042 646.27838 599 638 599Z" fill-rule="evenodd"/>
+	<ellipse fill="#0A0A0A" transform="translate(-558 -549)" cx="638" cy="629" rx="17" ry="17"/>
+	<ellipse fill="#6A2018" transform="translate(-558 -549)" cx="643" cy="623" rx="4" ry="4"/>
+</svg>

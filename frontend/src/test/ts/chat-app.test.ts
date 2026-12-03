@@ -135,17 +135,104 @@ describe('send button state', () => {
     expect(texts()).toEqual([GREETING]);
   });
 
-  it('is the next focusable element after the input and Enter does not send', async () => {
-    const fetchFn = jest.fn(echoFetch);
-    newApp(fetchFn);
+  it('is the next focusable element after the input', () => {
+    newApp(echoFetch);
     const input = el<HTMLTextAreaElement>('user-input');
 
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const focusable = Array.from(document.querySelectorAll('textarea, button'));
+    expect(focusable.indexOf(el('send-button'))).toBe(focusable.indexOf(input) + 1);
+  });
+});
+
+describe('Enter key', () => {
+  function pressEnter(init: KeyboardEventInit = {}, keyCode = 13): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init });
+    Object.defineProperty(event, 'keyCode', { value: keyCode });
+    el('user-input').dispatchEvent(event);
+    return event;
+  }
+
+  it('sends the message like the send button and inserts no new line', async () => {
+    const fetchFn = jest.fn(echoFetch);
+    newApp(fetchFn);
+
+    type('Hello AIgeny');
+    const event = pressEnter();
+    await flush();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(texts()).toEqual([GREETING, 'Hello AIgeny', 'Hello AIgeny']);
+    expect(el<HTMLTextAreaElement>('user-input').value).toBe('');
+    expect(JSON.parse(fetchFn.mock.calls[0][1]!.body as string).messages).toHaveLength(1);
+  });
+
+  it('does not send with Shift and keeps the default new line', async () => {
+    const fetchFn = jest.fn(echoFetch);
+    newApp(fetchFn);
+
+    type('line one');
+    const event = pressEnter({ shiftKey: true });
+    await flush();
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(texts()).toEqual([GREETING]);
+  });
+
+  it('does nothing for an empty or whitespace-only input and inserts no new line', async () => {
+    const fetchFn = jest.fn(echoFetch);
+    newApp(fetchFn);
+
+    expect(pressEnter().defaultPrevented).toBe(true);
+    type('   ');
+    expect(pressEnter().defaultPrevented).toBe(true);
     await flush();
 
     expect(fetchFn).not.toHaveBeenCalled();
-    const focusable = Array.from(document.querySelectorAll('textarea, button'));
-    expect(focusable.indexOf(el('send-button'))).toBe(focusable.indexOf(input) + 1);
+    expect(texts()).toEqual([GREETING]);
+  });
+
+  it('does not send without a saved key', async () => {
+    const fetchFn = jest.fn(echoFetch);
+    newApp(fetchFn, null);
+
+    type('Hi');
+    pressEnter();
+    await flush();
+
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('does not send while a reply is pending', async () => {
+    let resolveFetch!: (response: Response) => void;
+    const fetchFn = jest.fn<ReturnType<FetchFn>, Parameters<FetchFn>>(
+      () => new Promise<Response>((resolve) => (resolveFetch = resolve)),
+    );
+    newApp(fetchFn);
+
+    type('first');
+    pressEnter();
+    type('second');
+    pressEnter();
+    await flush();
+
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    resolveFetch(echoReply('first'));
+    await flush();
+  });
+
+  it('does not send while an IME composition is active', async () => {
+    const fetchFn = jest.fn(echoFetch);
+    newApp(fetchFn);
+
+    type('こんにちは');
+    const composing = pressEnter({ isComposing: true });
+    const legacy = pressEnter({}, 229);
+    await flush();
+
+    expect(composing.defaultPrevented).toBe(false);
+    expect(legacy.defaultPrevented).toBe(false);
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });
 

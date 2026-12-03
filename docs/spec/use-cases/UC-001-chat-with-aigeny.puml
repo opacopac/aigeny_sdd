@@ -9,8 +9,7 @@ FE -> FE: show initial greeting\n(UI-only, not in conversation)
 note over FE: precondition: API key saved (UC-003),\nelse input and send button stay disabled
 User -> FE: type message
 FE -> FE: enable send button\n(non-blank user text input)
-User -> FE: press Tab\n(focus moves to send button)
-User -> FE: activate send button
+User -> FE: press Enter\n(or click send button)
 FE -> FE: show user message,\nclear user text input
 FE -> FE: disable input and send button,\nshow pending indicator,\nsidebar tagline "AIgeny is thinking..."
 FE -> BE: header X-Anthropic-Api-Key\n{ "messages": [ ... conversation,\nlast = new user message ] }

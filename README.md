@@ -19,7 +19,7 @@ Runs the frontend build (`tsc`) and tests, then packages the Spring Boot jar in 
 ## Run
 
 ```
-java -jar backend/target/aigeny-backend-1.4.0-exec.jar
+java -jar backend/target/aigeny-backend-1.5.0-exec.jar
 ```
 
 The app is then served at http://localhost:8080.

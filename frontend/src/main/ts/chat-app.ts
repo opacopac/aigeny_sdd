@@ -37,6 +37,7 @@ export class ChatApp {
     this.keyHint.textContent = KEY_HINT_TEXT;
 
     this.input.addEventListener('input', () => this.onInput());
+    this.input.addEventListener('keydown', (event) => this.onKeyDown(event));
     this.sendButton.addEventListener('click', () => void this.send());
     this.clearButton.addEventListener('click', () => this.clearChat());
     this.settings.onKeyChange((saved) => {
@@ -67,6 +68,17 @@ export class ChatApp {
       this.input.value = this.input.value.slice(0, MAX_TEXT_LENGTH);
     }
     this.updateControls();
+  }
+
+  private onKeyDown(event: KeyboardEvent): void {
+    // keyCode 229 covers browsers that report the Enter confirming an IME composition without isComposing
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) {
+      return;
+    }
+    event.preventDefault();
+    if (!this.sendButton.disabled) {
+      void this.send();
+    }
   }
 
   private updateControls(): void {

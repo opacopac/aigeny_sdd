@@ -105,6 +105,11 @@ public class ChatSteps {
         chat().pressKey("Enter");
     }
 
+    @When("the user presses Shift+Enter")
+    public void userPressesShiftEnter() {
+        chat().pressKey("Shift+Enter");
+    }
+
     @When("the user activates the focused send button with the keyboard")
     public void userActivatesFocusedSendButton() {
         chat().pressKey("Enter");
@@ -235,6 +240,11 @@ public class ChatSteps {
     @Then("the user text input contains two lines {string} and {string}")
     public void userInputContainsTwoLines(String first, String second) {
         assertThat(chat().inputValue()).isEqualTo(first + "\n" + second);
+    }
+
+    @Then("the user text input contains no new line")
+    public void userInputContainsNoNewLine() {
+        assertThat(chat().inputValue()).doesNotContain("\n");
     }
 
     @Then("the user text input contains {int} characters")

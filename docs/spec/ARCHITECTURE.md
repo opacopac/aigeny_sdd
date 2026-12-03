@@ -171,7 +171,7 @@ The groupId and base package are `com.tschanz.aigeny`. The backend is packaged b
 - Scenarios are written in Gherkin (BDD), one feature file per use case, with at least one scenario per use case. They live in `e2e/src/test/resources/features` (for example [UC-001](../../e2e/src/test/resources/features/UC-001-chat-with-aigeny.feature)), which is their source of truth.
 - Step definitions are written in Java with Cucumber-JVM in the `e2e` module. Playwright for Java drives a real browser against the running application. The tests run in the Maven build, using the same Java toolchain as the backend.
 - Browser: Chromium only for now.
-- The tests start the application (Spring Boot, serving the built frontend) and open it in a Playwright browser. They interact with the UI like a user: typing, pressing Tab and Enter, clicking.
+- The tests start the application (Spring Boot, serving the built frontend) and open it in a Playwright browser. They interact with the UI like a user: typing, pressing keys, clicking.
 - Backend failure scenarios (unreachable backend, error responses including 401 and 502) are simulated in the browser through Playwright request interception (`page.route`) on `POST /api/chat`. The same interception stubs successful replies, so E2E tests never call the real LLM and need no API key. The application needs no test-specific code. The key itself is entered through the key dialog (UC-003), and scenarios can assert the `X-Anthropic-Api-Key` header on the intercepted request.
 - Each scenario uses a fresh browser context, so no conversation state leaks between scenarios.
 - Scenario tags (`@UC-001`, `@main-flow`, `@exception-flow`, ...) allow running subsets and trace scenarios back to use case steps.

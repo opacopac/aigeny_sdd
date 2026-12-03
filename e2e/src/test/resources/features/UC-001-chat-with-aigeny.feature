@@ -32,10 +32,18 @@ Feature: UC-001 Chat with AIgeny
     Then the chat shows the user message "Hello AIgeny"
     And the chat shows the AIgeny reply "Hello AIgeny"
 
-  @main-flow @step-1
-  Scenario: Enter inserts a new line and does not send the message
-    When the user types "line one" into the user text input
+  @main-flow @BR-12
+  Scenario: Send a message with Enter
+    When the user types "Hello AIgeny" into the user text input
     And the user presses Enter
+    Then the chat shows the user message "Hello AIgeny"
+    And the chat shows the AIgeny reply "Hello AIgeny"
+    And the user text input is empty
+
+  @main-flow @step-1 @BR-12
+  Scenario: Shift+Enter inserts a new line and does not send the message
+    When the user types "line one" into the user text input
+    And the user presses Shift+Enter
     And the user types "line two" into the user text input
     Then the user text input contains two lines "line one" and "line two"
     And the chat shows only the initial greeting
@@ -43,9 +51,9 @@ Feature: UC-001 Chat with AIgeny
   @main-flow @BR-2
   Scenario: A multi-line message and its reply keep the line breaks
     When the user types "line one" into the user text input
-    And the user presses Enter
+    And the user presses Shift+Enter
     And the user types "line two" into the user text input
-    And the user clicks the send button
+    And the user presses Enter
     Then the chat shows the user message with the lines "line one" and "line two"
     And the chat shows the AIgeny reply with the lines "line one" and "line two"
 
@@ -94,6 +102,7 @@ Feature: UC-001 Chat with AIgeny
     When the user types "   " into the user text input
     And the user presses Enter
     Then the send button is disabled
+    And the user text input contains no new line
     And the chat shows only the initial greeting
 
   @exception-flow @5a @6a

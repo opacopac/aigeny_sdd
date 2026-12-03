@@ -4,7 +4,7 @@ Chat assistant, step 2: replies from Claude Sonnet 5.5 (`claude-sonnet-5-5`) via
 
 ## Prerequisites
 
-- JDK 21 or newer
+- JDK 25 or newer
 - Maven 3.9+
 - Node.js is downloaded automatically by the build (`frontend-maven-plugin`)
 
